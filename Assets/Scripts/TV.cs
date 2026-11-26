@@ -37,16 +37,17 @@ public class TV : MonoBehaviour
         if (webcamTexture == null) {
             return;
         }
-        if (Input.GetKeyDown(KeyCode.S)) { 
+
+        if (Input.GetButtonDown("TVStart")) { 
             tvMaterial.mainTexture = webcamTexture;
             webcamTexture.Play(); 
         }
 
-        if (Input.GetKeyDown(KeyCode.P)) {
+        if (Input.GetButtonDown("TVStop")) {
             webcamTexture.Stop(); 
         }
 
-        if (Input.GetKeyDown(KeyCode.X)) {
+        if (Input.GetButtonDown("TVSnapshot")) {
             if (webcamTexture.isPlaying) {
                 Texture2D snapshot = new Texture2D(webcamTexture.width, webcamTexture.height); 
                 snapshot.SetPixels(webcamTexture.GetPixels()); 
@@ -55,7 +56,7 @@ public class TV : MonoBehaviour
                 Debug.Log("Captura guardada en: " + savePath + captureCounter + ".png");
                 captureCounter++;
             } else {
-                Debug.LogWarning("Pulsa 'S' para encender la cámara antes de tomar una captura.");
+                Debug.LogWarning("Activa 'TVStart' para encender la cámara antes de tomar una captura.");
             }
         }
     }
