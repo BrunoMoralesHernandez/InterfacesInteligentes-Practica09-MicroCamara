@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 56adb081e7acf7c45afe9add8d2edc0c
+timeCreated: 1498676972
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 96576
+  packageName: YGS Speakers
+  packageVersion: 1.0
+  assetPath: Assets/Models/Speakers/Speakers.prefab
+  uploadId: 195208

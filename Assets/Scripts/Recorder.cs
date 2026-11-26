@@ -7,8 +7,8 @@ public class Recorder : MonoBehaviour
     private AudioSource audioSource;
     private string microphoneDevice;
 
-    // Start is called before the first frame update
-    void Start() {
+    void Start()
+    {
         audioSource = GetComponent<AudioSource>();
         if (!audioSource)
         {
@@ -19,9 +19,8 @@ public class Recorder : MonoBehaviour
         if (Microphone.devices.Length > 0)
         {
             microphoneDevice = Microphone.devices[0];
-            audioSource.clip = Microphone.Start(microphoneDevice, true, 10, 44100);
             audioSource.loop = true;
-            Debug.Log(name + ": El micro está grabando");
+            IniciarGrabacion();
         }
         else
         {
@@ -29,22 +28,55 @@ public class Recorder : MonoBehaviour
         }
     }
 
-    void Update() {
-        // Si no hay micrófono, fuera
-        if (string.IsNullOrEmpty(microphoneDevice)) {
+    void Update()
+    {
+        if (string.IsNullOrEmpty(microphoneDevice))
+        {
             return;
         }
 
-        if (Input.GetAxis("Record") > 0.01f) {
-            while (!(Microphone.GetPosition(microphoneDevice) > 0)) { }
-            audioSource.Play();
-            Debug.Log(name + ": Está sonando lo del micro");
+        // Usar GetButtonDown evita que se dispare 60 veces por segundo mientras mantienes la tecla
+        if (Input.GetButtonDown("Record"))
+        {
+            // Si el micrófono se había detenido con RecordStop, volvemos a encenderlo
+            if (!Microphone.IsRecording(microphoneDevice))
+            {
+                IniciarGrabacion();
+            }
+
+            if (!audioSource.isPlaying)
+            {
+                StartCoroutine(EsperarYReproducir());
+            }
         }
 
-        if (Input.GetAxis("RecordStop") > 0.01f) {
-            audioSource.Stop();
-            Microphone.End(microphoneDevice);
-            Debug.Log(name + ": El micro ya no está grabando");
+        if (Input.GetButtonDown("RecordStop"))
+        {
+            if (Microphone.IsRecording(microphoneDevice))
+            {
+                audioSource.Stop();
+                Microphone.End(microphoneDevice);
+                Debug.Log(name + ": El micro ya no está grabando");
+            }
         }
+    }
+
+    private void IniciarGrabacion()
+    {
+        audioSource.clip = Microphone.Start(microphoneDevice, true, 10, 44100);
+        Debug.Log(name + ": El micro está grabando");
+    }
+
+    private IEnumerator EsperarYReproducir()
+    {
+        // Espera frame a frame sin congelar Unity hasta que haya datos de audio
+        while (Microphone.GetPosition(microphoneDevice) <= 0)
+        {
+            if (!Microphone.IsRecording(microphoneDevice)) yield break;
+            yield return null;
+        }
+
+        audioSource.Play();
+        Debug.Log(name + ": Está sonando lo del micro");
     }
 }
